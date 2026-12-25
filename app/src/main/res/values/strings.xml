@@ -1,0 +1,13 @@
+<resources>
+    <string name="app_name">P.T. 2D</string>
+    <string name="cd_pause">Pausar juego</string>
+    <string name="cd_journal">Abrir bitácora</string>
+    <string name="cd_flashlight">Linterna y foco</string>
+    <string name="cd_interact">Investigar</string>
+    <string name="cd_crouch">Agacharse</string>
+    <string name="cd_breath">Contener aire o silencio</string>
+    <string name="cd_sprint">Correr</string>
+    <string name="cd_joystick">Control de movimiento</string>
+    <string name="cd_mic_meter">Medidor de sonido ambiental</string>
+    <string name="cd_title_art">Puerta entreabierta con figura en la oscuridad</string>
+</resources>

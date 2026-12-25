@@ -1,0 +1,220 @@
+================================================================================
+DESGLOSE EXHAUSTIVO DE P.T. (PLAYABLE TEASER) - BIBLIA DE REFERENCIA COMPLETA
+Objetivo: Documento maestro de diseno, narrativa, audio, puzles, adaptacion
+          integral a 2D (HTML5 + Android APK en modo horizontal) y especificacion
+          tecnica lista para builders (AI Studio Apps / Build).
+================================================================================
+
+1. CONTEXTO, IDENTIDAD Y FILOSOFIA DE DISENO
+--------------------------------------------------------------------------------
+- Titulo: P.T. ("Playable Teaser") - Prototipo 2D.
+- Publicacion original: Agosto de 2014 (PS4, PSN). Retirado de la tienda en 2015.
+- Creadores clave: Hideo Kojima (direccion/concepto), Guillermo del Toro (colaboracion
+  creativa/vision), participacion de Junji Ito en el imaginario, Norman Reedus
+  como rostro del protagonista en el cierre.
+- Premisa real: No es un juego largo ni un "survival horror" clasico con inventario
+  o combate. Es un experimento de bucle espacial, condicionamiento psicologico y
+  diseno de puzles opacos.
+- Regla de oro para adaptacion 2D: El miedo no depende del fotorrealismo; depende
+  de la CONSISTENCIA del mapa base y de la VIOLACION MINIMA de esa consistencia.
+
+2. GEOMETRIA Y ARQUITECTURA DEL ESPACIO (EL BUCLE EN L)
+--------------------------------------------------------------------------------
+- Planta: Pasillo en forma de "L" con retorno logico.
+- Zonas fijas:
+  * Cuarto inicial (spawn): Espacio cerrado, iluminacion calida/tenue, puerta
+    principal que da al pasillo.
+  * Tramo largo: Pared con cuadros, lampara colgante, telefono sobre mueble,
+    radio encendida, bolsa de papel sangrante en el suelo.
+  * Codo / Giro: Transicion de angulo donde cambia la profundidad visual y el
+    eco del audio.
+  * Bano: Lavabo, espejo, luces parpadeantes, puerta entreabierta/cerrada,
+    espacio donde ocurre el evento del feto/bolsa y apariciones.
+  * Puerta final (salida): Cerrada al inicio; se abre unicamente al resolver el
+    ciclo final.
+
+3. CONTROLES, VERBOS Y ERGONOMIA (TACTIL + EXTERNOS EN ANDROID)
+--------------------------------------------------------------------------------
+- Verbos base: Caminar, Correr (opcional), Foco/Zoom, Interactuar/Usar,
+  Agachar/Esconderse y Contener aire (silencio).
+- A. CONTROLES TACTILES (EN PANTALLA HORIZONTAL):
+  * Lado izquierdo: Joystick virtual flotante o fijo con deadzone configurable.
+  * Lado derecho: Botones grandes (minimo 48dp / 96px): [USAR], [FOCO/ZOOM],
+    [AIRE/SILENCIO], [CORRER].
+  * Esquina superior: Boton [PAUSA] discreto.
+  * Multitouch obligatorio, opacidad y tamanio ajustables, feedback haptico.
+- B. CONTROLES EXTERNOS (GAMEPAD BLUETOOTH / USB / TECLADO):
+  * Stick izquierdo / D-Pad: Moverse.
+  * Stick derecho (opcional): Desplazar mirilla o camara de inspeccion.
+  * A / Cruz / Enter / E: Interactuar / Usar.
+  * L2 / R2 / Shift: Foco / Zoom.
+  * B / Circulo / Ctrl: Contener aire / Silencio.
+  * Start / Esc: Pausa.
+  * Auto-ocultar botones tactiles al detectar mando externo.
+- C. ENTRADAS ADICIONALES:
+  * Microfono (opcional, permiso explicito): deteccion RMS con fallback a
+    boton tactil [AIRE].
+  * Giroscopio (opcional, apagado por defecto).
+
+4. PANTALLA, ORIENTACION HORIZONTAL Y LAYOUT (ANDROID + HTML)
+--------------------------------------------------------------------------------
+- Orientacion obligatoria: Landscape (`sensorLandscape`).
+- Pantalla completa inmersiva (`Immersive Sticky` / Fullscreen API).
+- Resolucion virtual base: 1280x720 (16:9) o 960x540 con letterbox/aspect-fit.
+- Safe Area / Notch: respetar `env(safe-area-inset-*)` y `DisplayCutout`.
+- WakeLock opcional + calibrador de brillo/gamma.
+
+5. SISTEMA DE AUDIO (EL 60% DEL TERROR + REGLAS ANDROID)
+--------------------------------------------------------------------------------
+- Capas: lluvia/ambiente, foley, audio espacializado L/R, radio, telefono.
+- Desbloqueo de AudioContext en primer toque + manejo de AudioFocus/visibilidad.
+- Mezclador: Master, Ambiente, Voces/Radio, SFX.
+- Regla: el silencio repentino pesa mas que un jumpscare agudo.
+
+6. ESTRUCTURA POR BUCLES (PROGRESION Y ESCALADA)
+--------------------------------------------------------------------------------
+- Bucle 0 / Inicial -> Bucles intermedios -> Paranoia/falsos finales -> Bucle final.
+
+7. ENTIDAD: LISA (REGLAS DE PRESENCIA Y ACOSO)
+--------------------------------------------------------------------------------
+- Senales de proximidad, mirada prohibida, castigo con reinicio de bucle.
+
+8. MENU, UI, SUBTITULOS Y EXTRAS NECESARIOS
+--------------------------------------------------------------------------------
+- Arranque (fotosensibilidad + audifonos + "Toca para comenzar").
+- Menu Principal, Opciones, Pausa, Guardado local.
+
+9. PUZLES Y MECANICAS OCULTAS
+--------------------------------------------------------------------------------
+- Pistas ambientales por bucle, feedback visual de mic, subtitulos claros.
+
+10. CHECKLIST DE IMPLEMENTACION Y RENDIMIENTO (HTML5 / APK GAMA BAJA)
+--------------------------------------------------------------------------------
+- Reutilizar spritesheet, 30/60 FPS, pausa en segundo plano, boton Atras Android.
+
+11. PLANTILLA DE GUION / BITACORA PARA TU VERSION 2D
+--------------------------------------------------------------------------------
+- Loop 01..Loop Final.
+
+================================================================================
+12. CONTRATO TECNICO PARA BUILDERS (ARQUITECTURA Y MVP JUGABLE)
+================================================================================
+- Objetivo del primer pase: Entregar un MVP jugable autocontenido (sin assets
+  externos obligatorios para no romper el build) con 1 pasillo en L, linterna,
+  radio, microfono simulado/real, pausa y al menos 3 bucles funcionales.
+- Fixed timestep: `dt = Math.min(rawDt, 0.05)` (clamp a 50 ms para evitar saltos
+  tras minimizar o cambiar de pestana).
+- Render pipeline: Canvas 2D con escalado `aspect-fit` sobre resolucion logica
+  `960x540` o `1280x720`, capas separadas (fondo/tilemap, props, entidad,
+  iluminacion/multiplicador, HUD/safe-area).
+- Independencia de assets: Todo debe funcionar con dibujo procedural/sprites
+  internos como fallback si no existen PNG/OGG externos.
+
+13. MAQUINA DE ESTADOS EXPLICITA (FSM)
+--------------------------------------------------------------------------------
+- Estados permitidos:
+  * `BOOT`: Carga de configuracion y comprobacion de soporte (AudioContext, mic).
+  * `TITLE`: Pantalla de arranque con aviso de fotosensibilidad y "Toca para iniciar".
+  * `LOOP_ACTIVE`: Exploracion libre en el pasillo, interaccion y zoom.
+  * `RADIO_EVENT`: Bloqueo parcial o foco en la radio/telefono con subtitulos.
+  * `STALK_TENSION`: Proximidad de Lisa; sube viñeta, latido y exigencia de silencio.
+  * `JUMPSCARE`: Corte abrupto, flash/estatica, vibracion corta y transicion.
+  * `PAUSE`: Overlay de pausa, opciones y reinicio de bucle.
+  * `ENDING`: Resolucion del bucle final, creditos y desbloqueo de guardado.
+- Reglas de transicion:
+  * Desde cualquier estado jugable (`LOOP_ACTIVE`, `RADIO_EVENT`, `STALK_TENSION`),
+    `PAUSE` o boton Atras de Android debe ser alcanzable sin perder el `loopIndex`.
+  * Prohibido quedar en `JUMPSCARE` sin temporizador de salida (max 1.2s).
+
+14. ESPECIFICACION LOOP-POR-LOOP (2D)
+--------------------------------------------------------------------------------
+- Loop 0 (Spawn/Intro): Luz calida tenue, radio con estatica baja, puerta final
+  cerrada. Salida: inspeccionar radio o avanzar al final del pasillo.
+- Loop 1 (Alteracion leve): Un cuadro torcido o cambia de retrato; gotera audible.
+  Salida: escuchar telefono o revisar bano.
+- Loop 2 (Acoso/Silencio): Luz verdosa/parpadeo; respiracion detras. Condicion:
+  mantener silencio (mic RMS bajo o boton [AIRE] mantenido) al pasar el codo.
+- Loop 3 (Falsa salida): Puerta final entreabierta con luz roja; al acercarse
+  hay corte/retroceso al inicio del bucle.
+- Loop Final (Resolucion): Timbre seco + pista auditiva clara + interaccion
+  en bano/puerta -> transicion a `ENDING`.
+
+15. MAPA LOGICO DE ZONAS, HITBOXES Y SPAWNS (COORDENADAS RELATIVAS)
+--------------------------------------------------------------------------------
+- Sistema de coordenadas normalizado (0.0 a 1.0 sobre el pasillo logico) o
+  rectangulos `{ x, y, w, h }` en espacio `960x540`:
+  * `zone_spawn`: inicio del pasillo (puerta trasera).
+  * `zone_radio`: mueble intermedio (trigger de interaccion y subtitulos).
+  * `zone_phone`: mesa cerca del codo (evento de timbre).
+  * `zone_corner`: giro en L (cambio de reverb/panning y chequeo de silencio).
+  * `zone_bathroom`: puerta lateral (eventos de llanto/espejo).
+  * `zone_exit`: puerta final (bloqueada hasta cumplir condicion del Loop Final).
+  * `spawn_lisa_far`: fondo del pasillo (aparicion lejana/silueta).
+  * `spawn_lisa_corner`: detras del codo (castigo si hay ruido o foco directo).
+- Anti-softlock: Si el jugador no activa un trigger en X segundos o reinicia el
+  bucle, reubicar al jugador en `zone_spawn` con colisiones limpias.
+
+16. AUDIO PROCEDURAL (WEB AUDIO API - SIN DEPENDENCIAS ROTAS)
+--------------------------------------------------------------------------------
+- Generadores base:
+  * Ruido blanco/rosa en buffer para lluvia y estatica de radio.
+  * `BiquadFilterNode` (bandpass/lowpass) para simular cambio de frecuencia y
+    eco al entrar al codo/bano.
+  * Oscilador grave + LFO para latido cardiaco proporcional a `tension` (0..1).
+  * Rafaga filtrada + tono agudo corto para `JUMPSCARE` (respetando limite de
+    ganancia para no saturar audifonos).
+- Microfono (RMS):
+  * Umbral configurable `micThreshold` (ej. 0.08..0.25).
+  * Si se deniega permiso o falla `getUserMedia`, activar `micFallbackActive = true`
+    y usar el boton tactil/teclado [AIRE].
+
+17. ESQUEMA DE CONTROLES, BINDINGS Y DEADZONE
+--------------------------------------------------------------------------------
+- `moveX` / `moveY`: `[-1, 1]` con `deadzone = 0.15` (radial en joystick/stick).
+- Acciones logicas:
+  * `interact`: `KeyE`, `Enter`, Gamepad `A` (0), Touch `[USAR]`.
+  * `focus`: `ShiftLeft`, `ShiftRight`, Gamepad `LT`/`RT` (6/7), Touch `[FOCO]`.
+  * `holdBreath`: `ControlLeft`, `Space`, Gamepad `B` (1), Touch `[AIRE]`.
+  * `sprint`: `KeyR`, Gamepad `X` (2), Touch `[CORRER]`.
+  * `pause`: `Escape`, Gamepad `Start` (9), Android Back, Touch `[PAUSA]`.
+
+18. CONTRATO DE GUARDADO LOCAL Y TELEMETRIA
+--------------------------------------------------------------------------------
+- Clave principal: `pt2d_save_v1` (`localStorage` en HTML / `SharedPreferences` en APK).
+- Estructura JSON esperada:
+  {
+    "version": 1,
+    "loopIndex": 0,
+    "endingsUnlocked": [],
+    "settings": {
+      "masterVol": 0.8,
+      "ambVol": 0.7,
+      "radioVol": 0.8,
+      "sfxVol": 0.9,
+      "brightness": 1.0,
+      "crtEffect": true,
+      "fpsCap": 60,
+      "touchOpacity": 0.65,
+      "touchScale": 1.0,
+      "vibration": true,
+      "micEnabled": true,
+      "micThreshold": 0.15,
+      "subtitles": true,
+      "visualNoiseMeter": true,
+      "language": "es"
+    }
+  }
+
+19. PRESUPUESTO DE RENDIMIENTO (GAMA BAJA) Y EMPAQUETADO HTML <-> APK
+--------------------------------------------------------------------------------
+- Presupuesto:
+  * 1 canvas principal + 1 canvas offscreen opcional para luz/viñeta.
+  * Evitar `shadowBlur` en cada frame en gama baja; preferir gradientes pre-cacheados.
+  * Maximo de particulas activas simultaneas: <= 120 (lluvia/polvo).
+- Empaquetado HTML <-> APK:
+  * Mantener el motor del juego desacoplado del wrapper (sin llamadas directas a
+    APIs nativas dentro del loop de simulacion).
+  * En APK (WebView/Capacitor/Cordova o engine nativo): interceptar Back button
+    para abrir `PAUSE`, pausar Web Audio en `onPause`, reanudar en `onResume` y
+    documentar claramente si es build debug/release y permisos requeridos.
+================================================================================

@@ -1,0 +1,6 @@
+{
+  "name": "P.T. 2D",
+  "description": "Atmospheric 2D psychological horror hallway loop game with spatial procedural audio, flashlight focus, microphone silence mechanics, and gamepad support.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
