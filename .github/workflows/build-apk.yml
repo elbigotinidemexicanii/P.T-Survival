@@ -1,37 +1,52 @@
-name: Build Debug APK
+name: Build Android APK
 
 on:
-  workflow_dispatch:
   push:
     branches: [ "main" ]
-
-permissions:
-  contents: read
+  workflow_dispatch:
 
 jobs:
   build:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout repository
+      - name: Descargar código
         uses: actions/checkout@v4
 
-      - name: Set up JDK 17
+      - name: Configurar Java 17
         uses: actions/setup-java@v4
         with:
-          distribution: temurin
-          java-version: "17"
-          cache: gradle
+          distribution: 'temurin'
+          java-version: '17'
 
-      - name: Grant execute permission to gradlew
-        run: chmod +x gradlew
+      - name: Preparar proyecto Android
+        run: |
+          APP_DIR="Frecuencia-99/app"
+          mkdir -p "$APP_DIR"
 
-      - name: Build Debug APK
-        run: ./gradlew assembleDebug --stacktrace --no-configuration-cache
+          # Keystore debug temporal si no existe
+          if [ ! -f "$APP_DIR/debug.keystore" ]; then
+            keytool -genkeypair -v -keystore "$APP_DIR/debug.keystore" \
+              -storepass android -alias androiddebugkey -keypass android \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -dname "CN=Android Debug,O=Android,C=US"
+          fi
 
-      - name: Upload Debug APK artifact
+          # Quitar plugin de Google Services si no hay google-services.json
+          if [ ! -f "$APP_DIR/google-services.json" ] && [ ! -f "$APP_DIR/src/debug/google-services.json" ]; then
+            find "Frecuencia-99" -name "build.gradle*" -exec sed -i '/com\.google\.gms\.google-services/d' {} +
+            find "Frecuencia-99" -name "build.gradle*" -exec sed -i '/google-services/d' {} +
+          fi
+
+      - name: Dar permisos a Gradle
+        run: chmod +x Frecuencia-99/gradlew
+
+      - name: Compilar APK
+        working-directory: Frecuencia-99
+        run: ./gradlew assembleDebug --no-daemon
+
+      - name: Subir APK compilada
         uses: actions/upload-artifact@v4
         with:
-          name: pt-survival-debug-apk
-          path: "**/build/outputs/apk/debug/*.apk"
-          if-no-files-found: error
+          name: frecuencia-99-apk
+          path: Frecuencia-99/app/build/outputs/apk/debug/app-debug.apk
